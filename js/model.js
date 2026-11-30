@@ -19,7 +19,7 @@ export const varsayilanKategoriler = (t = '2026-01-01T00:00:00.000Z') =>
 
 export const varsayilanAyarlar = (t = '2026-01-01T00:00:00.000Z') => ({
   konum: { ad: 'Ankara / Çankaya', lat: 39.92, lon: 32.85, il: 'Ankara', ilce: 'Çankaya' },
-  havaKaynagi: 'mgm', workerUrl: '', varsayilanSureDk: 60, gunBasi: '07:00', gunSonu: '24:00',
+  havaKaynagi: 'mgm', workerUrl: 'https://hayat-mgm.nezih-solarson.workers.dev', varsayilanSureDk: 60, gunBasi: '07:00', gunSonu: '24:00',
   anahtarKelimeler: {
     spor: ['spor', 'antrenman', 'salon', 'fitness', 'koşu', 'yüzme'],
     dans: ['dans', 'salsa', 'bachata', 'kizomba', 'tango'],

@@ -46,7 +46,10 @@ const serit = (ctx) => document.getElementById('hava-serit')?.replaceWith(havaSe
 export function havaSeridi(ctx) {
   const w = sonHava(ctx);
   if (!w) return h('button.hava-serit', { id: 'hava-serit', onclick: () => havaYenile(ctx) }, durum.yukleniyor ? 'Hava durumu alınıyor…' : durum.hata || 'Hava durumu için dokun');
-  const g0 = w.gunluk?.[0], bugun = w.bugun || (g0 && g0.tarih?.slice(0, 10) === simdi().tarih ? g0 : null);
+  // MGM'nin günlük tahmini yarından başlar; bugünün en düşük/yüksek değeri bugünkü 3 saatlik dilimlerden
+  const g0 = w.gunluk?.[0], gun = simdi().tarih;
+  const bugunSaat = (w.saatlik || []).filter((x) => simdi(new Date(x.bas)).tarih === gun && x.sicaklik != null).map((x) => x.sicaklik);
+  const bugun = w.bugun || (g0 && g0.tarih?.slice(0, 10) === gun ? g0 : null) || (bugunSaat.length ? { enDusuk: Math.min(...bugunSaat), enYuksek: Math.max(...bugunSaat) } : null);
   const yakin = w.saatlik?.find((s) => Date.parse(s.bit) > Date.now());
   return h('button.hava-serit', { id: 'hava-serit', onclick: () => { havaDetay(ctx); havaYenile(ctx); }, 'aria-label': 'Hava durumu ayrıntısı' },
     havaIkon(w.simdi.ikon),
