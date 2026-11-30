@@ -51,6 +51,12 @@ export function ciz(ctx) {
     h('button.tblok', { css: { '--k': kategori(ctx, o.kategoriId).renk }, onclick: () => etkinlikDetay(ctx, o) }, o.baslik))))),
   izgara);
 
+  // 24 saatlik ızgara uzun: açılışta şu anki saatin (bugün yoksa 07:00) biraz üstüne kaydır
+  requestAnimationFrame(() => {
+    if (window.scrollY > 0 || !izgara.isConnected) return;
+    const hedef = (bugun >= bas && bugun <= bit ? Math.max(0, simdiDk / 60 - 1.5) : 7) - ilk;
+    window.scrollTo(0, Math.max(0, izgara.getBoundingClientRect().top + hedef * PX - 120));
+  });
   return h('div.sayfa', {},
     h('header.buyuk', {}, h('div', {}, h('p.ust', {}, 'Hafta'), h('h1', {}, aralik)),
       h('div.gezgin', {},

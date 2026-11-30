@@ -1,5 +1,5 @@
 // Veri okuma/yazma. localStorage'a yalnızca bu modül dokunur. (ISTERLER 3, 5)
-import { SEMA, yeniKok, yeniId, zaman, varsayilanKategoriler, varsayilanAyarlar } from './model.js';
+import { SEMA, yeniKok, yeniId, zaman, varsayilanKategoriler, varsayilanAyarlar, ILK_ZAMAN } from './model.js';
 
 export const ANAHTAR = 'hayat.v1';
 export const KOLEKSIYONLAR = ['kategoriler', 'etkinlikler', 'gorevler', 'hedefler'];
@@ -13,7 +13,9 @@ export function goc(x) {
   const out = { ...k, ...x, v: SEMA };
   for (const c of KOLEKSIYONLAR) out[c] = Array.isArray(x[c]) ? x[c] : k[c];
   if (!out.kategoriler.length) out.kategoriler = varsayilanKategoriler();
-  out.ayarlar = { ...varsayilanAyarlar(), ...(x.ayarlar || {}) };
+  // Kullanıcı ayarlara hiç dokunmadıysa (updatedAt ilk değer) yeni varsayılanlar geçerli olur (ör. gün 00:00'da başlar, Worker adresi).
+  const dokunulmamis = !x.ayarlar || x.ayarlar.updatedAt === ILK_ZAMAN;
+  out.ayarlar = dokunulmamis ? { ...varsayilanAyarlar(), ...(x.ayarlar?.konum ? { konum: x.ayarlar.konum } : {}) } : { ...varsayilanAyarlar(), ...x.ayarlar };
   out.ayarlar.anahtarKelimeler = { ...varsayilanAyarlar().anahtarKelimeler, ...(x.ayarlar?.anahtarKelimeler || {}) };
   out.hava = x.hava || { sonCekim: null };
   return out;

@@ -10,6 +10,7 @@ import { ayristir } from '../js/parse-tr.js';
 const bugun = '2026-11-30';
 function ornekDb() {
   const db = yeniKok();
+  db.ayarlar.gunBasi = '07:00';
   yaz(db, 'etkinlikler', { baslik: 'Dans', kategoriId: 'dans', tarih: '2026-11-30', baslangic: '19:00', bitis: '21:00', tekrar: { tur: 'haftalik', gunler: [2, 4] } });
   yaz(db, 'etkinlikler', { baslik: 'Ders', kategoriId: 'akademik', tarih: '2026-12-03', baslangic: '09:00', bitis: '17:00' });
   return db;

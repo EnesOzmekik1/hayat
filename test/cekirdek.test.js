@@ -64,10 +64,14 @@ test('store: yaz/sil/göç', () => {
   sil(db, 'etkinlikler', e.id);
   assert.equal(db.etkinlikler.length, 1);
   assert.equal(db.etkinlikler[0].deleted, true);
-  const g = goc({ app: 'hayat', v: 1, etkinlikler: [e], ayarlar: { workerUrl: 'x' } });
+  const g = goc({ app: 'hayat', v: 1, etkinlikler: [e], ayarlar: { workerUrl: 'x', gunBasi: '08:00', updatedAt: '2026-12-01' } });
   assert.equal(g.kategoriler.length, 6);
   assert.equal(g.ayarlar.workerUrl, 'x');
-  assert.equal(g.ayarlar.gunBasi, '07:00');
+  assert.equal(g.ayarlar.gunBasi, '08:00');
+  // Dokunulmamış eski ayarlar yeni varsayılanları alır
+  const eski = goc({ app: 'hayat', v: 1, ayarlar: { gunBasi: '07:00', workerUrl: '', updatedAt: '2026-01-01T00:00:00.000Z' } });
+  assert.equal(eski.ayarlar.gunBasi, '00:00');
+  assert.match(eski.ayarlar.workerUrl, /workers\.dev/);
   assert.throws(() => goc({ app: 'finans', v: 2 }));
   assert.throws(() => goc({ app: 'hayat', v: 99 }));
 });

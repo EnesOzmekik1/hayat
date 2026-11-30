@@ -34,23 +34,26 @@ function png(size, rgb) {
   ]);
 }
 
-// Çizim: düz mavi zemin, beyaz takvim sayfası, üstte kırmızı şerit, içinde kategori renklerinde üç blok.
-const BG = [0, 122, 255], W = [255, 255, 255], RED = [255, 59, 48];
-const BARS = [[[52, 199, 89], 0.30, 0.62], [[255, 45, 85], 0.44, 0.78], [[175, 82, 222], 0.30, 0.55]];
-function rrect(x, y, x0, y0, x1, y1, r) {
-  if (x < x0 || x > x1 || y < y0 || y > y1) return false;
-  const cx = Math.min(Math.max(x, x0 + r), x1 - r), cy = Math.min(Math.max(y, y0 + r), y1 - r);
-  return (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
-}
-function color(u, v, s) { // u,v ∈ [0,1]; s: içerik ölçeği (maskable için küçük)
-  const m = (1 - s) / 2, x = (u - m) / s, y = (v - m) / s;
-  if (!rrect(x, y, 0.18, 0.2, 0.82, 0.84, 0.08)) return BG;
-  if (y < 0.36) return RED;
-  for (const [i, [c, a, b]] of BARS.entries()) {
-    const y0 = 0.45 + i * 0.12;
-    if (rrect(x, y, a, y0, b, y0 + 0.07, 0.02)) return c;
+// Çizim: 24 saatlik "gün halkası". Beyaz zemin, kategori renklerinde dilimler (dans, spor, akademik, kariyer, sosyal),
+// aralarında boşluklar (boş saatler), ortada koyu göbek ve saat ibresi. Emoji/gradyan yok.
+const BG = [255, 255, 255], INK = [28, 28, 30];
+const RENK = [[0, 122, 255], [52, 199, 89], [175, 82, 222], [255, 149, 0], [255, 45, 85], [90, 200, 250]];
+const DILIM = RENK.map((c, i) => [i * 4 + 0.25, i * 4 + 3.75, c]); // 6 dilim × 4 saat, aralarda ince boşluk
+function color(u, v, s) {
+  const m = (1 - s) / 2, x = (u - m) / s - 0.5, y = (v - m) / s - 0.5;
+  const r = Math.hypot(x, y);
+  // saat: 0 yukarıda, saat yönünde
+  const saat = ((Math.atan2(x, -y) / (2 * Math.PI)) * 24 + 24) % 24;
+  if (r >= 0.235 && r <= 0.34) {
+    for (const [a, b, c] of DILIM) if (saat >= a && saat <= b) return c;
+    return BG;
   }
-  return W;
+  if (r <= 0.045) return INK;
+  // İbre: saat 10 yönüne uzanan kalın çizgi
+  const ac = (10 / 24) * 2 * Math.PI, dx = Math.sin(ac), dy = -Math.cos(ac);
+  const t = x * dx + y * dy, d = Math.abs(x * dy - y * dx);
+  if (t > 0 && t < 0.17 && d < 0.024) return INK;
+  return BG;
 }
 function render(size, s) {
   const out = Buffer.alloc(size * size * 3), N = 4;
